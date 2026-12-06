@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\WebhookController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ExpenseController;
 
 // Public routes (No login required for Mobile App & SePay Webhook)
 Route::post('login', [AuthController::class, 'login']);
@@ -17,6 +18,9 @@ Route::post('orders', [OrderController::class, 'store']);
 Route::post('webhook/sepay', [WebhookController::class, 'handleSepayWebhook']);
 Route::get('check-payment', [WebhookController::class, 'checkPaymentStatus']);
 Route::get('orders', [OrderController::class, 'index']);
+Route::get('expenses', [ExpenseController::class, 'index']);
+Route::post('expenses', [ExpenseController::class, 'store']);
+Route::delete('expenses/{expense}', [ExpenseController::class, 'destroy']);
 
 // Protected routes (Requires Admin Token via Laravel Sanctum)
 Route::middleware('auth:sanctum')->group(function () {
