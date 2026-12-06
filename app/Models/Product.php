@@ -11,5 +11,6 @@ class Product extends Model
         'price',
         'stock',
         'image',
+        'low_stock_threshold',
     ];
 }

@@ -34,6 +34,7 @@ class ProductController extends Controller
             'name' => 'required|string',
             'price' => 'required|integer',
             'stock' => 'required|numeric',
+            'low_stock_threshold' => 'nullable|numeric|min:0',
         ]);
 
         // Function for Admin to add new fruits to the stock
@@ -91,6 +92,7 @@ class ProductController extends Controller
             'name' => 'sometimes|required|string',
             'price' => 'sometimes|required|integer',
             'stock' => 'sometimes|required|numeric',
+            'low_stock_threshold' => 'nullable|numeric|min:0',
         ]);
 
         // Update the product data in the database
