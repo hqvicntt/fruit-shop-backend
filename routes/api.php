@@ -21,6 +21,7 @@ Route::get('orders', [OrderController::class, 'index']);
 Route::get('expenses', [ExpenseController::class, 'index']);
 Route::post('expenses', [ExpenseController::class, 'store']);
 Route::delete('expenses/{expense}', [ExpenseController::class, 'destroy']);
+Route::get('overall-summary', [ExpenseController::class, 'getOverallSummary']);
 
 // Protected routes (Requires Admin Token via Laravel Sanctum)
 Route::middleware('auth:sanctum')->group(function () {

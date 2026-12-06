@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Expense;
 use Carbon\Carbon;
+use App\Models\Order;
 
 class ExpenseController extends Controller
 {
@@ -53,6 +54,21 @@ class ExpenseController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Đã xóa khoản chi phí!',
+        ]);
+    }
+
+    // Calculate cumulative revenue, cumulative expenses, and break-even status across all time
+    public function getOverallSummary()
+    {
+        $allTimeRevenue = (int) Order::sum('total_amount');
+        $allTimeExpense = (int) Expense::sum('amount');
+        $netBalance = $allTimeRevenue - $allTimeExpense;
+
+        return response()->json([
+            'success' => true,
+            'all_time_revenue' => $allTimeRevenue,
+            'all_time_expense' => $allTimeExpense,
+            'net_balance' => $netBalance, // Âm (< 0) là chưa hoàn vốn, Dương (>= 0) là đã có lời
         ]);
     }
 }
