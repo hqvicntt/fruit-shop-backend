@@ -22,6 +22,7 @@ Route::get('expenses', [ExpenseController::class, 'index']);
 Route::post('expenses', [ExpenseController::class, 'store']);
 Route::delete('expenses/{expense}', [ExpenseController::class, 'destroy']);
 Route::get('overall-summary', [ExpenseController::class, 'getOverallSummary']);
+Route::get('bank-transactions', [WebhookController::class, 'getRecentTransactions']);
 
 // Protected routes (Requires Admin Token via Laravel Sanctum)
 Route::middleware('auth:sanctum')->group(function () {

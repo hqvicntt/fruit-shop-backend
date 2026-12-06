@@ -39,11 +39,15 @@ class WebhookController extends Controller
         }
 
         // Search for a transaction containing the orderCode and matching amount
-        $transaction = BankTransaction::where('transaction_content', 'LIKE', "%{$orderCode}%")
+        $transaction = BankTransaction::where('is_used', false)
+            ->whereRaw("REPLACE(transaction_content, ' ', '') LIKE ?", ["%{$orderCode}%"])
             ->where('amount_in', '>=', $expectedAmount)
             ->first();
 
         if ($transaction) {
+            // Mark transaction as used immediately to prevent replay attacks
+            $transaction->update(['is_used' => true]);
+
             return response()->json([
                 'paid' => true,
                 'amount_in' => $transaction->amount_in,
@@ -51,5 +55,17 @@ class WebhookController extends Controller
         }
 
         return response()->json(['paid' => false]);
+    }
+
+    public function getRecentTransactions()
+    {
+        $transactions = BankTransaction::orderBy('created_at', 'desc')
+            ->limit(20)
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => $transactions,
+        ]);
     }
 }
