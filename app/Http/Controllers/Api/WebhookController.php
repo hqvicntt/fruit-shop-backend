@@ -31,22 +31,26 @@ class WebhookController extends Controller
     // 2. Endpoint for Flutter App to check if a specific order code has been paid
     public function checkPaymentStatus(Request $request)
     {
-        $orderCode = $request->query('code');
+        $orderCode = str_replace(' ', '', $request->query('code', ''));
         $expectedAmount = (int) $request->query('amount');
 
-        if (!$orderCode) {
+        if (empty($orderCode)) {
             return response()->json(['paid' => false]);
         }
 
-        // Search for a transaction containing the orderCode and matching amount
-        $transaction = BankTransaction::where('is_used', false)
-            ->whereRaw("REPLACE(transaction_content, ' ', '') LIKE ?", ["%{$orderCode}%"])
+        // Find matching transaction (either unused OR used within the last 60 seconds in case of app resume retry)
+        $transaction = BankTransaction::whereRaw("REPLACE(transaction_content, ' ', '') LIKE ?", ["%{$orderCode}%"])
             ->where('amount_in', '>=', $expectedAmount)
+            ->where(function ($query) {
+                $query->where('is_used', false)
+                    ->orWhere('updated_at', '>=', now()->subSeconds(60));
+            })
             ->first();
 
         if ($transaction) {
-            // Mark transaction as used immediately to prevent replay attacks
-            $transaction->update(['is_used' => true]);
+            if (!$transaction->is_used) {
+                $transaction->update(['is_used' => true]);
+            }
 
             return response()->json([
                 'paid' => true,
